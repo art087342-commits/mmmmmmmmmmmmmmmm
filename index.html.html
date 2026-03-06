@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>PlayWhite Store</title>
+<style>
+body{font-family:Arial;background:#111;color:white;text-align:center}
+button{padding:10px;margin:5px}
+</style>
+</head>
+<body>
+
+<h1>PlayWhite Game Store</h1>
+
+<h2>Register</h2>
+<input id="ruser" placeholder="username">
+<input id="rpass" placeholder="password">
+<button onclick="register()">Register</button>
+
+<h2>Login</h2>
+<input id="luser" placeholder="username">
+<input id="lpass" placeholder="password">
+<button onclick="login()">Login</button>
+
+<h2>Products</h2>
+<div id="products"></div>
+
+<script>
+let currentUser=null
+
+function register(){
+fetch('/api/register',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+username:ruser.value,
+password:rpass.value
+})
+}).then(r=>r.json()).then(()=>alert("สมัครสำเร็จ"))
+}
+
+function login(){
+fetch('/api/login',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+username:luser.value,
+password:lpass.value
+})
+}).then(r=>r.json()).then(d=>{
+if(d.success){
+currentUser=d.user.username
+alert("เข้าสู่ระบบสำเร็จ")
+loadProducts()
+}else{
+alert("ผิดพลาด")
+}
+})
+}
+
+function loadProducts(){
+fetch('/api/products')
+.then(r=>r.json())
+.then(data=>{
+products.innerHTML=""
+data.forEach(p=>{
+let div=document.createElement("div")
+div.innerHTML=p.name+" - "+p.price+" บาท <button onclick='buy("+p.id+")'>ซื้อ</button>"
+products.appendChild(div)
+})
+})
+}
+
+function buy(id){
+fetch('/api/buy',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+username:currentUser,
+productId:id
+})
+}).then(r=>r.json()).then(d=>{
+if(d.success) alert("คุณได้ซื้อสินค้าแล้ว")
+else alert(d.message)
+})
+}
+</script>
+
+</body>
+</html>
